@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 import re
 
-from src.isa import ADDRESS_BITS, CONSTANT_BITS, Instruction, Opcode
+from src.isa import ADDRESS_BITS, CONSTANT_BITS, Instruction, Opcode, encode
 
 NUMBER = r"([0-9]+)"
 MEMORY = rf"mem\s*\[\s*{NUMBER}\s*\]"
@@ -48,16 +48,19 @@ def main() -> None:
     parser.add_argument("source", type=Path, help="исходный файл")
     parser.add_argument("output", type=Path, help="выходной бинарный файл")
     parser.add_argument(
-        "--test", action="store_true", help="вывести поля A и B"
+        "--test", action="store_true", help="вывести байты команд"
     )
     args = parser.parse_args()
     try:
         commands = parse_program(args.source.read_text(encoding="utf-8-sig"))
+        encoded = [encode(command) for command in commands]
+        args.output.write_bytes(b"".join(encoded))
     except (OSError, ValueError) as error:
         parser.exit(1, f"Ошибка: {error}\n")
+    print(f"Ассемблировано команд: {len(commands)}")
     if args.test:
-        for command in commands:
-            print(f"A={command.opcode.value}, B={command.operand}")
+        for word in encoded:
+            print(", ".join(f"0x{byte:02X}" for byte in word))
 
 
 if __name__ == "__main__":

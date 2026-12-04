@@ -23,3 +23,9 @@ class Instruction(NamedTuple):
 
     opcode: Opcode
     operand: int
+
+
+def encode(instruction: Instruction) -> bytes:
+    """Упаковать поля в четыре байта в порядке little-endian."""
+    word = (instruction.operand << OPCODE_BITS) | instruction.opcode
+    return word.to_bytes(WORD_BYTES, "little")

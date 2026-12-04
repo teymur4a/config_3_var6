@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 
 from src.assembler import parse_program
+from src.isa import encode
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 
@@ -26,3 +27,11 @@ class AssemblerTests(unittest.TestCase):
             with self.subTest(command=command):
                 with self.assertRaisesRegex(ValueError, "строка 2"):
                     parse_program("\n" + command)
+
+
+    def test_spec_bytes(self):
+        source = (EXAMPLES / "spec.asm").read_text(encoding="utf-8")
+        machine_code = b"".join(map(encode, parse_program(source)))
+        self.assertEqual(
+            machine_code, bytes.fromhex("570b0000 b4090000 72010000 93190000")
+        )
