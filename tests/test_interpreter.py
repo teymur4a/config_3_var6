@@ -43,3 +43,15 @@ class InterpreterTests(unittest.TestCase):
     def test_shift_example(self):
         machine = run_example("shift.asm")
         self.assertEqual(machine.dump(101, 101), {101: 40})
+
+    def test_vector_examples(self):
+        expected_vectors = (
+            [1, 4, 12, 32, 80],
+            [0, 56, 52, 42, 31],
+            [2147483648, 0, 0, 0, 0],
+        )
+        for index, expected in enumerate(expected_vectors, start=1):
+            with self.subTest(example=index):
+                machine = run_example(f"vector_{index}.asm")
+                result = list(machine.dump(110, 114).values())
+                self.assertEqual(result, expected)
