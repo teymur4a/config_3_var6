@@ -7,6 +7,8 @@ from pathlib import Path
 from src.isa import ADDRESS_BITS, WORD_BYTES, Instruction, Opcode, decode
 
 MEMORY_SIZE = 1 << ADDRESS_BITS
+WORD_BITS = WORD_BYTES * 8
+WORD_MASK = (1 << WORD_BITS) - 1
 
 
 class Machine:
@@ -35,8 +37,11 @@ class Machine:
             self.acc = self.memory.get(operand, 0)
         elif opcode == Opcode.STORE:
             self.memory[operand] = self.acc
-        else:
-            raise ValueError(f"операция {opcode.name} пока не реализована")
+        elif opcode == Opcode.SHIFT_LEFT:
+            count = self.memory.get(operand, 0)
+            self.acc = (
+                0 if count >= WORD_BITS else (self.acc << count) & WORD_MASK
+            )
 
     def run(self) -> None:
         """Последовательно читать команды из общей памяти и выполнять их."""

@@ -39,3 +39,7 @@ class InterpreterTests(unittest.TestCase):
             Machine(b"\x07")
         with self.assertRaisesRegex(ValueError, "резервные биты"):
             Machine(bytes.fromhex("04000008")).run()
+
+    def test_shift_example(self):
+        machine = run_example("shift.asm")
+        self.assertEqual(machine.dump(101, 101), {101: 40})
